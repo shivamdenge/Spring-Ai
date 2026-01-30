@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: Spring-Ai
+
+  ai:
+    open-ai:
+      api--key:
+      chat:
+        options:
+          temperature: 0.9
+          model: gpt-4o-mini
+
+
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen3:30b
+
+  logging:
+    level:
+      org.springframework.ai:
+        chat.client: DEBUG
