@@ -4,7 +4,7 @@ spring:
 
   ai:
     open-ai:
-      api--key:
+      api-key: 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
       chat:
         options:
           temperature: 0.9

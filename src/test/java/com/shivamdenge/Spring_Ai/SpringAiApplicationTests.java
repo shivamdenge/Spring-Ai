@@ -7,11 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-@RequiredArgsConstructor
 class SpringAiApplicationTests {
 
 	@Autowired
-	private final AiService aiService;
+	private  AiService aiService;
 	@Test
 	void contextLoads() {
 	}

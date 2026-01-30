@@ -1,7 +1,9 @@
 package com.shivamdenge.Spring_Ai.service;
 
+import com.shivamdenge.Spring_Ai.dto.JokeDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +15,8 @@ public class AiService {
 
     private final ChatClient chatClient;
 
-    public String getJoke(String topic){
+
+    public String getJoke(String topic) {
 
         String systemPrompt = """
                 You are a sarcastic joker, you make poetic jokes in 4 line
@@ -21,21 +24,16 @@ public class AiService {
                 """;
 
         PromptTemplate promptTemplate = new PromptTemplate(systemPrompt);
-        String renderedText = promptTemplate.render(Map.of("topic",topic));
-
-//        return chatClient.prompt()
-//              //  .system("you can add system prompt")
-//                .user(renderedText)
-//                .call()
-//                .content()
-//               ;
+        String renderedText = promptTemplate.render(Map.of("topic", topic));
 
         var response = chatClient.prompt()
-                //  .system("you can add system prompt")
                 .user(renderedText)
+                .advisors(
+                        new SimpleLoggerAdvisor()
+                )
                 .call()
-                .chatClientResponse(); // this will give entire respose details like model and many more tokens
+                .entity(JokeDto.class);
 
-        return response.chatResponse().getResult().getOutput().getText();
+        return response.text();
     }
 }
