@@ -4,11 +4,14 @@ spring:
 
   ai:
     open-ai:
-      api-key: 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
+      api-key: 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
       chat:
         options:
           temperature: 0.9
           model: gpt-4o-mini
+      embedding:
+        options:
+          model: text-embedding-3-small
 
 
     ollama:
@@ -16,6 +19,21 @@ spring:
       chat:
         options:
           model: qwen3:30b
+
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+
+  datasource:
+    url: jdbc:postgresql://localhost:5434/pg-vector-db
+    username: shivam
+    password: shivam
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      data-source-properties:
+        TimeZone: Asia/Kolkata
+
+
 
   logging:
     level:

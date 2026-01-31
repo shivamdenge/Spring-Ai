@@ -11,15 +11,42 @@ class SpringAiApplicationTests {
 
 	@Autowired
 	private  AiService aiService;
+
 	@Test
 	void contextLoads() {
 	}
 
-	@Test
-	void testGetJoke(){
+//	@Test
+//	void testGetJoke(){
+//
+//		var joke = aiService.getJoke("DOG");
+//		System.out.println(joke);
+//	}
+//
+//	@Test
+//	void testEmbeddingModel(){
+//		var embed = aiService.getEmbedding("Hello , From Shivam");
+//		System.out.println(embed.length);
+//
+//		for(float e : embed){
+//			System.out.print(e);
+//		}
+//	}
 
-		var joke = aiService.getJoke("DOG");
-		System.out.println(joke);
+//	@Test
+//	void testVectorStore(){
+//		aiService.ingestDataTOVectorStore();
+//	}
+
+	@Test
+	void testSimilaritySearch(){
+//		var search = aiService.similaritySearch("Space movie");
+//		System.out.print(search);
+
+		var res = aiService.similaritySearch2("movies of different genre");
+		for(var doc: res) {
+			System.out.println(doc);
+		}
 	}
 
 
