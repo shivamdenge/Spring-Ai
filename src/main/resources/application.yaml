@@ -4,7 +4,7 @@ spring:
 
   ai:
     open-ai:
-      api-key: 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
+      api-key: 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
       chat:
         options:
           temperature: 0.9
@@ -34,8 +34,7 @@ spring:
         TimeZone: Asia/Kolkata
 
 
-
-  logging:
-    level:
-      org.springframework.ai:
-        chat.client: DEBUG
+logging:
+  level:
+    org.springframework.ai:
+      chat.client: DEBUG
