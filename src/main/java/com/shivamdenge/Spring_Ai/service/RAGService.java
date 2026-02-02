@@ -1,11 +1,16 @@
 package com.shivamdenge.Spring_Ai.service;
 
+import com.shivamdenge.Spring_Ai.advisor.TokenUsageAdvisor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -23,7 +28,7 @@ import java.util.stream.Collectors;
 public class RAGService {
 
     private final ChatClient chatClient;
-    private final EmbeddingModel embeddingModel;
+    private final ChatMemory chatMemory;
     private final VectorStore vectorStore;
 
     @Value("classpath:faq.pdf")
@@ -37,6 +42,41 @@ public class RAGService {
         List<Document> chunks = tokenTextSplitter.apply(documents);
 
         vectorStore.add(chunks);
+    }
+
+    public String askAiWithAdvisor(String prompt, String userId) {
+
+        return chatClient.prompt().system("""
+                        You are an AI assistant called Cody.
+                        Greet users with your Name (Cody) and the user name if you know their name.
+                        Answer in a friendly, conversational tone.
+                        """)
+                .user(prompt)
+                .advisors(
+
+                       // new SafeGuardAdvisor(List.of("Politics", "Adult Content", "DarkWeb")),
+
+                        MessageChatMemoryAdvisor.builder(chatMemory) /// SHORT-TERM MEMORY
+                                .conversationId(userId)
+                                .build(),
+
+                        VectorStoreChatMemoryAdvisor.builder(vectorStore) /// LONG-TERM MEMORY
+                                .conversationId(userId)
+                                .defaultTopK(4)
+                                .build(),
+
+                        QuestionAnswerAdvisor.builder(vectorStore)
+                                .searchRequest(SearchRequest.builder()
+                                        .filterExpression("file_name == 'faq.pdf'")
+                                        .topK(4)
+                                        .build())
+                                .build(),
+
+                        new TokenUsageAdvisor()
+                )
+                .call()
+                .content();
+
     }
 
     public String askAI(String prompt) {
@@ -78,4 +118,6 @@ public class RAGService {
                 .call()
                 .content();
     }
+
+
 }

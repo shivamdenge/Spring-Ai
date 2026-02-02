@@ -22,4 +22,10 @@ public class RAGServiceTest {
         System.out.println(res);
     }
 
+    @Test
+    public void testAiWithAdvisor(){
+        String res = ragService.askAiWithAdvisor("How to connect Discord ?","shivam12");
+        System.out.println(res);
+    }
+
 }
